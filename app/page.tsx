@@ -3,18 +3,14 @@
 import { title, subtitle } from "@/components/primitives";
 import { useState, useRef, useEffect } from "react";
 import { motion, type Transition } from "framer-motion";
+import Image from "next/image";
 
-
-// --- Local ShinyText (inlined to avoid missing import)
-// Shows normal text at all times and overlays a moving highlight on hover
-// so the title never disappears.
 type ShinyTextProps = { text: string; disabled?: boolean; speed?: number; className?: string };
 function ShinyText({ text, disabled = false, speed = 2.5, className = "" }: ShinyTextProps) {
   return (
     <span className={`relative inline-block ${className}`} style={{ ["--shine-speed" as any]: `${speed}s` }}>
-      {/* Base text stays visible */}
       <span className={`base ${disabled ? "" : "glow"}`}>{text}</span>
-      {/* Overlay highlight that animates right→left */}
+      {/* Overlay highlight that animates right-to-left */}
       <span className={`shine ${disabled ? "paused" : ""}`} aria-hidden="true">
         {text}
       </span>
@@ -64,8 +60,6 @@ function ShinyText({ text, disabled = false, speed = 2.5, className = "" }: Shin
   );
 }
 
-
-// --- LetterGlitch component (hover-activated canvas bg) ---
 function LetterGlitch({
   glitchColors = ["#2b4539", "#61dca3", "#61b3dc"],
   glitchSpeed = 50,
@@ -194,9 +188,6 @@ function LetterGlitch({
   );
 }
 
-// --- SplitText (scroll-in, per-character) ---
-// Lightweight alternative to GSAP SplitText using IntersectionObserver + CSS transitions.
-// Animates characters once when the element scrolls into view.
 function SplitText({
   text,
   className = "",
@@ -210,8 +201,8 @@ function SplitText({
 }: {
   text: string;
   className?: string;
-  delay?: number; // ms between letters
-  duration?: number; // seconds per letter
+  delay?: number;
+  duration?: number;
   ease?: string | ((t: number) => number);
   threshold?: number;
   rootMargin?: string;
@@ -223,14 +214,13 @@ function SplitText({
     const el = ref.current;
     if (!el) return;
 
-    // build spans
     el.innerHTML = "";
     const chars = Array.from(text);
     const easing = typeof ease === "string" ? ease : "cubic-bezier(0.22,1,0.36,1)";
     chars.forEach((ch, i) => {
       const span = document.createElement("span");
       const isSpace = ch === " ";
-      span.textContent = isSpace ? " " : ch; // preserve spaces visually
+      span.textContent = isSpace ? "\u00A0" : ch;
       span.style.display = "inline-block";
       span.style.transform = "translateY(40px)";
       span.style.opacity = "0";
@@ -249,23 +239,23 @@ function SplitText({
         if (hand) {
           hand.style.transformOrigin = "70% 70%";
           const prefersReduced = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-          const totalDelay = last * delay + duration * 1000; // wait until its slide-in finishes
+          const totalDelay = last * delay + duration * 1000;
           if (!prefersReduced && typeof (hand as any).animate === "function") {
             setTimeout(() => {
               const y = '-0.10em';
-hand.style.willChange = 'transform';
-(hand as any).animate(
-  [
-    { transform: `translateY(${y}) rotate(0deg)` },
-    { transform: `translateY(${y}) rotate(12deg)` },
-    { transform: `translateY(${y}) rotate(-6deg)` },
-    { transform: `translateY(${y}) rotate(12deg)` },
-    { transform: `translateY(${y}) rotate(-2deg)` },
-    { transform: `translateY(${y}) rotate(8deg)` },
-    { transform: `translateY(${y}) rotate(0deg)` }
-  ],
-  { duration: 1600, easing: "ease-in-out", iterations: Infinity, delay: 200 }
-);
+              hand.style.willChange = 'transform';
+              (hand as any).animate(
+                [
+                  { transform: `translateY(${y}) rotate(0deg)` },
+                  { transform: `translateY(${y}) rotate(12deg)` },
+                  { transform: `translateY(${y}) rotate(-6deg)` },
+                  { transform: `translateY(${y}) rotate(12deg)` },
+                  { transform: `translateY(${y}) rotate(-2deg)` },
+                  { transform: `translateY(${y}) rotate(8deg)` },
+                  { transform: `translateY(${y}) rotate(0deg)` }
+                ],
+                { duration: 1600, easing: "ease-in-out", iterations: Infinity, delay: 200 }
+              );
             }, totalDelay + 50);
           }
         }
@@ -303,7 +293,6 @@ hand.style.willChange = 'transform';
   );
 }
 
-// --- BlurText (scroll-in blur/reveal; words or letters) ---
 function buildKeyframes(
   from: Record<string, string | number>,
   steps: Array<Record<string, string | number>>
@@ -398,8 +387,8 @@ function BlurText({
             onAnimationComplete={index === elements.length - 1 ? onAnimationComplete : undefined}
             style={{ display: "inline-block", willChange: "transform, filter, opacity" }}
           >
-            {segment === " " ? " " : segment}
-            {animateBy === "words" && index < elements.length - 1 && " "}
+            {segment === " " ? "\u00A0" : segment}
+            {animateBy === "words" && index < elements.length - 1 && "\u00A0"}
           </motion.span>
         );
       })}
@@ -407,15 +396,12 @@ function BlurText({
   );
 }
 
-// Simple data model so you can edit titles, descriptions, and tags quickly
-// Replace the placeholder image area inside <ProjectCard/> with a real <Image/> later
-// (e.g., using next/image) once you have your photos.
-
 type Project = {
   title: string;
   description: string;
   tags: string[];
-  glitchBg?: boolean; // animated background in image slot when true
+  glitchBg?: boolean;
+  image?: { src: string; alt: string; priority?: boolean; poster?: string; isGif?: boolean };
 };
 
 const projects: Project[] = [
@@ -424,19 +410,32 @@ const projects: Project[] = [
     glitchBg: true,
     description:
       "Comprehensive personal finance manager built with Next.js and TypeScript. Track spending, visualize trends, and get insights.",
-    tags: ["#React", "#TypeScript", "#Tailwind", "#Next.js"],
+    tags: ["#React", "#TypeScript", "#Tailwind", "#Next.js", "#Python", "#CSS", "#JavaScript", "#Java", "#C++", "#C"],
   },
   {
     title: "Electronics",
     description:
       "A downloader that saves entire playlists locally. Desktop + web version with cloud hosting and an ASGI backend.",
-    tags: ["#Python", "#Webscraping", "#Proxy/API"],
+    tags: ["#LTSpice", "#KiCad", "#Simulink"],
+    image: {
+      src: "/gifs/electronics-card.gif",
+      poster: "/electronics-card.png",
+      alt: "Electronics animation",
+      priority: true,
+      isGif: true,
+    },
   },
   {
     title: "Mechanical",
     description:
       "API testing tool with import/export, samples, auth, and CORS-friendly proxy. Built for speed and persistence.",
-    tags: ["#TypeScript", "#Tailwind CSS", "#Next.js"],
+    tags: ["#SolidWorks", "#AutoDesk", "#MATLAB" , "#CFD" , "#FEA", "#ANSYS", "#Fusion360", "#CATIA"],
+    image: {
+      src: "/gifs/mechanical-card.gif",
+      poster: "/mechanical-card.png",
+      alt: "Mechanical animation",
+      isGif: true,
+    },
   },
 ];
 
@@ -448,9 +447,26 @@ function ProjectCard({ project }: { project: Project }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Image area */}
-      <div className="relative h-44 w-full overflow-hidden rounded-xl bg-gradient-to-tr from-neutral-200 to-neutral-100 dark:from-neutral-800 dark:to-neutral-700">
-        {project.glitchBg ? (
+      <div className="relative h-44 w-[92%] overflow-hidden rounded-xl bg-gradient-to-tr from-neutral-200 to-neutral-100 dark:from-neutral-800 dark:to-neutral-700">
+        {project.image ? (
+          project.image.src.toLowerCase().endsWith('.gif') ? (
+            <img
+              src={project.image.src}
+              alt={project.image.alt}
+              className="absolute inset-0 h-full w-full object-cover"
+              draggable={false}
+            />
+          ) : (
+            <Image
+              src={project.image.src}
+              alt={project.image.alt}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+              priority={project.image.priority}
+            />
+          )
+        ) : project.glitchBg ? (
           <LetterGlitch glitchSpeed={50} outerVignette centerVignette={false} paused={!hovered} />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center text-xs opacity-60">Image goes here</div>
@@ -480,13 +496,12 @@ function ProjectCard({ project }: { project: Project }) {
 export default function Home() {
   return (
     <section className="flex flex-col items-center justify-center gap-10 py-8 md:py-12">
-      {/* Hero */}
       <div className="inline-block max-w-xl justify-center text-center">
         <SplitText text="Howdy! I'm Austin👋" className={title()} delay={75} duration={0.6} waveLastEmoji />
         <br />
         <BlurText
           className={subtitle({ class: "mt-4" })}
-          text={"I'm a student at Tarleton State University, pursuing a double major in Mechanical and Electrical Engineering. Beyond my passion for engineering, I'm a music lover, an avid traveler, and an aspiring chef."}
+          text={"I'm a student at Tarleton State University, pursuing a double major in Mechanical and Electrical Engineering. Beyond my passion for engineering, I'm a music performer, an avid traveler, and an aspiring chef."}
           animateBy="words"
           direction="bottom"
           delay={20}
@@ -494,7 +509,6 @@ export default function Home() {
         />
       </div>
 
-      {/* Three-card grid */}
       <div className="w-full max-w-6xl px-4 md:px-6">
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3 md:gap-8 items-stretch">
           {projects.map((p, i) => (

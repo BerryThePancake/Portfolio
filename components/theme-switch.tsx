@@ -1,6 +1,6 @@
 "use client";
 
-import { FC } from "react";
+import { FC, useEffect, useState } from "react";
 import { VisuallyHidden } from "@react-aria/visually-hidden";
 import { SwitchProps, useSwitch } from "@heroui/switch";
 import { useTheme } from "next-themes";
@@ -20,6 +20,11 @@ export const ThemeSwitch: FC<ThemeSwitchProps> = ({
 }) => {
   const { theme, setTheme } = useTheme();
   const isSSR = useIsSSR();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const onChange = () => {
     theme === "light" ? setTheme("dark") : setTheme("light");
@@ -33,10 +38,14 @@ export const ThemeSwitch: FC<ThemeSwitchProps> = ({
     getInputProps,
     getWrapperProps,
   } = useSwitch({
-    isSelected: theme === "light" || isSSR,
-    "aria-label": `Switch to ${theme === "light" || isSSR ? "dark" : "light"} mode`,
+    // Only rely on actual theme after mount to avoid hydration mismatch
+    isSelected: mounted ? theme === "light" : false,
+    "aria-label": mounted ? `Switch to ${theme === "light" ? "dark" : "light"} mode` : "Switch theme",
     onChange,
   });
+
+  // Avoid rendering on the server to prevent hydration differences from extensions (e.g., Dark Reader)
+  if (!mounted) return null;
 
   return (
     <Component
