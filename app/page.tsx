@@ -410,13 +410,13 @@ const projects: Project[] = [
     glitchBg: true,
     description:
       "Comprehensive personal finance manager built with Next.js and TypeScript. Track spending, visualize trends, and get insights.",
-    tags: ["#React", "#TypeScript", "#Tailwind", "#Next.js", "#Python", "#CSS", "#JavaScript"],
+    tags: ["#React", "#TypeScript", "#Tailwind", "#Next.js", "#Python", "#CSS", "#JavaScript", "#Java", "#C++", "#C"],
   },
   {
     title: "Electronics",
     description:
       "A downloader that saves entire playlists locally. Desktop + web version with cloud hosting and an ASGI backend.",
-    tags: ["LTSpice", "#KiCad", "#Simulink"],
+    tags: ["#LTSpice", "#KiCad", "#Simulink"],
     image: {
       src: "/gifs/electronics-card.gif",
       poster: "/electronics-card.png",
@@ -429,7 +429,7 @@ const projects: Project[] = [
     title: "Mechanical",
     description:
       "API testing tool with import/export, samples, auth, and CORS-friendly proxy. Built for speed and persistence.",
-    tags: ["#SolidWorks", "#AutoDesk", "#MATLAB" ,"#CFD"],
+    tags: ["#SolidWorks", "#AutoDesk", "#MATLAB" , "#CFD" , "#FEA", "#ANSYS", "#Fusion360", "#CATIA"],
     image: {
       src: "/gifs/mechanical-card.gif",
       poster: "/mechanical-card.png",
